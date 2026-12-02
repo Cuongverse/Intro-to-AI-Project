@@ -17,15 +17,6 @@ ENV/
 __pycache__/
 *.pyc
 
-# Large files & Machine learning weights
-*.pt
-*.pth
-*.h5
-*.onnx
-models/*.pt
-models/*.pth
-models/*.h5
-
 # Datasets
 data/
 datasets/
@@ -44,3 +35,5 @@ runs/
 .vscode/
 .idea/
 
+
+papers/

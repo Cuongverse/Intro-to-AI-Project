@@ -45,14 +45,16 @@ Dự án **Context-Aware Waste Detection & Ontological Recycling Advisory System
 * **E (Experience - Kinh nghiệm):** Tập dữ liệu thực tế từ nghiên cứu của *Dipo et al. (2025)* gồm **7.288 ảnh** (`5.121` train, `1.082` valid, `1.085` test) với **23.298 bounding boxes**, được tiền xử lý qua `scripts/remap_labels.py` để quy hoạch từ 16 nhãn phân mảnh về 6 lớp Thực thể Vật chất cốt lõi và chuẩn hóa đồng nhất tọa độ đa giác (*Polygon*) về hộp giới hạn (*Bounding Box*).
 
 ### 2.3. Biểu diễn Tri thức & Suy luận BFO (Knowledge Representation)
-Dựa trên *Milivinti (2025)* (Section 4.2), tri thức được mô hình hóa tường minh trong `knowledge/waste_bfo.owl` và `knowledge/waste_rules.py` qua 4 khái niệm BFO:
+Dựa trên *Milivinti (2025)* (Section 4.1–4.2), tri thức được chuẩn hóa trong `knowledge/waste_bfo.owl` (v2.0.0) và nạp trực tiếp qua `owlready2` vào `knowledge/waste_rules.py` qua 5 khái niệm BFO:
 * **Material Entity ($\text{BFO:0000040}$):** Thực thể vật chất độc lập do YOLOv12 phát hiện (`Plastic`, `Metal_Battery`, `Paper`, `Glass`, `Organic`, `Medical`).
-* **Function ($\text{BFO:0000034}$):** Công năng thiết kế ban đầu (`PackagingContainment`, `EnergyStorage`, `InformationCarrier`, `ClinicalProtection`).
-* **Disposition ($\text{BFO:0000016}$):** Đặc tính vật lý/hóa học cố hữu (`MechanicalRecyclability`, `Biodegradability`, `ToxicityHazard`, `InfectiousBiohazard`).
-* **Role ($\text{BFO:0000023}$):** Vai trò động được suy diễn tại thời điểm phân loại dựa trên 3 điều kiện $(a, b, c)$:
-  $$\text{MaterialEntity}(x) \land \text{HasDisposition}(x, \text{MechanicalRecyclability}) \land \text{Context}(x, \text{CleanIntact}) \land \text{Infra}(\text{FullRecycling}) \implies \text{HasRole}(x, \text{RecyclableResourceRole})$$
+* **Function ($\text{BFO:0000034}$):** Công năng thiết kế ban đầu của vật thể nhân tạo (`PackagingContainmentFunction`, `EnergyStorageFunction`, `InformationCarrierFunction`, `ClinicalProtectionFunction`). Riêng `Organic` (*BiologicalOrganicMatter*) là thực thể sinh học tự nhiên nên **không có** công năng thiết kế nhân tạo.
+* **Disposition ($\text{BFO:0000016}$):** Đặc tính vật lý/hóa học cố hữu (`MechanicalRecyclability`, `Biodegradability`, `ToxicityHazard`, `InfectiousBiohazard`, `SharpPhysicalHazard`, `InertStability`).
+* **Process ($\text{BFO:0000015}$):** Quy trình hiện thực hóa (`realized_in`) các đặc tính và vai trò (`RecyclingProcess`, `CompostingProcess`, `ResidualDisposalProcess`, `HazardousContainmentProcess`, `FunctionalUseProcess`).
+* **Role ($\text{BFO:0000023}$):** Vai trò động được suy diễn cho **từng cá thể (per-object)** dựa trên 3 điều kiện $(a, b, c)$:
+  $$\text{MaterialEntity}(x) \land \big(\neg\text{UnfulfilledFunction}(x) \lor \neg\text{DisposalIntention}(x)\big) \implies \text{HasRole}(x, \text{InUseArtifactRole})$$
+  $$\text{MaterialEntity}(x) \land \text{HasDisposition}(x, \text{MechanicalRecyclability}) \land \text{Context}(x, \text{CleanIntact} \lor \text{ResidualLiquid}) \land \text{Infra}(\text{FullRecycling}) \implies \text{HasRole}(x, \text{RecyclableResourceRole})$$
   $$\text{MaterialEntity}(x) \land \text{HasDisposition}(x, \text{MechanicalRecyclability}) \land \big(\text{Context}(x, \text{FoodGreaseSoiled}) \lor \neg\text{Infra}(\text{FullRecycling})\big) \implies \text{HasRole}(x, \text{ResidualWasteRole})$$
-  $$\text{MaterialEntity}(x) \land \big(\text{HasDisposition}(x, \text{ToxicityHazard}) \lor \text{Context}(x, \text{ChemicalContaminated})\big) \implies \text{HasRole}(x, \text{HazardousWasteRole})$$
+  $$\text{MaterialEntity}(x) \land \big(\text{HasDisposition}(x, \text{ToxicityHazard} \lor \text{InfectiousBiohazard}) \lor \text{Context}(x, \text{ChemicalContaminated})\big) \implies \text{HasRole}(x, \text{HazardousWasteRole})$$
 
 ---
 
@@ -64,10 +66,10 @@ flowchart TD
     B -->|Bounding Box + Material Entity + Confidence| C{Sensor Gate: Conf >= 0.60?}
     C -->|No: < 60%| U[UncertainObservationRole: Yêu cầu chụp lại]
     C -->|Yes: >= 0.60| D[Context Ingestion Layer]
-    E[Input Ngữ cảnh: Sạch / Bẩn dầu mỡ / Nhiễm hóa chất / Hạ tầng] --> D
-    D -->|Tổ hợp Thực thể + Trạng thái| F[Reasoning Layer: BFOReasoningEngine]
-    F -->|Đối chiếu Disposition & Điều kiện a, b, c| G[Gán Vai trò BFO: Recyclable / Organic / Residual / Hazardous]
-    G --> H[UI Streamlit: Đổi màu BBox, Xuất FOL Trace & Chỉ dẫn sơ chế]
+    E[Input Ngữ cảnh từng vật thể: Sạch / Còn chất lỏng / Dầu mỡ / Hóa chất / ĐK a,b / Hạ tầng] --> D
+    D -->|Tổ hợp Thực thể + Trạng thái| F[Reasoning Layer: BFOReasoningEngine - OWL TBox + ABox]
+    F -->|Kiểm tra a, b, c & realized_in Process| G[Gán Vai trò BFO: InUse / Recyclable / Organic / Residual / Hazardous]
+    G --> H[UI Streamlit: Đổi màu BBox, Xuất FOL Trace, RDF Triples, EWC & Chỉ dẫn sơ chế]
 ```
 
 ---
@@ -172,8 +174,9 @@ Kho lưu trữ đã tích hợp sẵn trọng số `models/best.pt` đã huấn 
 1. **Đầu vào (Input):**
    * **Thị giác:** Người dùng tải lên ảnh chứa một hoặc nhiều vật thể rác hoặc chụp trực tiếp qua Webcam.
    * **Ngữ cảnh (Context):** Người dùng chọn trạng thái thực tế của vật thể trên thanh công cụ bên trái:
-     * *Tình trạng vật lý:* `Sạch sẽ & Nguyên vẹn` / `Bám bẩn dầu mỡ` / `Nhiễm hóa chất độc hại` / `Vỡ vụn sắc nhọn`.
+     * *Tình trạng vật lý:* `Sạch sẽ & Nguyên vẹn` / `Còn chất lỏng bên trong` / `Bám bẩn dầu mỡ` / `Nhiễm hóa chất độc hại` / `Vỡ vụn sắc nhọn` (hỗ trợ chỉnh riêng cho từng vật thể trong ảnh).
      * *Điều kiện hạ tầng (Điều kiện c):* `Có hạ tầng thu hồi & tái chế tại chỗ` / `Chỉ có thu gom rác sinh hoạt cơ bản`.
+     * *Điều kiện tiên đề (a, b):* Bỏ chọn để mô phỏng trạng thái **`InUseArtifactRole`** (chưa phải rác).
 2. **Đầu ra (Output):**
    * *Kịch bản 1 (Tài nguyên Tuần hoàn):* `Plastic` + `Sạch sẽ` + `Có hạ tầng tái chế` $\rightarrow$ Bác bỏ Điều kiện $(c)$ của Milivinti (2025) $\rightarrow$ Gán vai trò **`RecyclableResourceRole`** $\rightarrow$ Chỉ định **🟡 Thùng Vàng - Rác Tái Chế**.
    * *Kịch bản 2 (Suy thoái Vai trò do Ngữ cảnh):* Cùng bức ảnh `Plastic` đó nhưng chọn `Bám bẩn dầu mỡ` hoặc `Chỉ có thu gom cơ bản` $\rightarrow$ Thỏa mãn Điều kiện $(c)$ $\rightarrow$ Tự động chuyển vai trò thành **`ResidualWasteRole`** $\rightarrow$ Chỉ định **⚪ Thùng Xám/Trắng - Rác Còn Lại**.

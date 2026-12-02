@@ -25,7 +25,6 @@ from knowledge.waste_rules import (
     BFORole,
     ContaminationState,
     InfrastructureContext,
-    MATERIAL_KNOWLEDGE_BASE,
     ObservationContext,
 )
 
@@ -48,6 +47,7 @@ OWL_FILE_PATH = PROJECT_ROOT / "knowledge" / "waste_bfo.owl"
 
 # Bảng màu BGR (dùng cho OpenCV vẽ Bounding Box theo đúng màu Thùng rác đích)
 ROLE_BGR_COLORS: Dict[BFORole, Tuple[int, int, int]] = {
+    BFORole.IN_USE_ARTIFACT: (246, 92, 139),       # Tím (#8B5CF6)
     BFORole.RECYCLABLE_RESOURCE: (11, 158, 245),   # Vàng cam (#F59E0B)
     BFORole.ORGANIC_COMPOST: (129, 185, 16),       # Xanh lá (#10B981)
     BFORole.RESIDUAL_WASTE: (128, 114, 107),       # Xám (#6B7280)
@@ -81,20 +81,13 @@ def load_agent_core() -> Tuple[YOLO, BFOReasoningEngine, str]:
 # 3. CÁC HÀM XỬ LÝ ẢNH, VẼ BOUNDING BOX VÀ ĐỌC METRICS
 # =====================================================================
 
-def run_perception_and_reasoning(
+def run_yolo_perception(
     image_pil: Image.Image,
     model: YOLO,
-    engine: BFOReasoningEngine,
-    context: ObservationContext,
     iou_threshold: float = 0.45,
     min_det_conf: float = 0.25,
-) -> Tuple[np.ndarray, List[Tuple[AdvisoryDecision, List[int]]], float]:
-    """
-    Thực thi toàn bộ chu trình Tác tử (Sense -> Perceive -> Reason -> Act):
-      1. Chuẩn hóa ảnh và chạy suy luận YOLOv12.
-      2. Đưa từng thực thể phát hiện được qua BFOReasoningEngine cùng với ObservationContext.
-      3. Vẽ Bounding Box đổi màu theo Vai trò BFO (Role) lên ảnh.
-    """
+) -> Tuple[np.ndarray, List[Tuple[str, float, List[int]]], float]:
+    """Chạy tầng cảm nhận thị giác YOLOv12n trả về ảnh BGR và danh sách (label, conf, xyxy)."""
     img_rgb = np.array(image_pil.convert("RGB"))
     img_bgr = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR)
 
@@ -108,48 +101,58 @@ def run_perception_and_reasoning(
     )
     t_elapsed_ms = (time.perf_counter() - t_start) * 1000.0
 
-    annotated_bgr = img_bgr.copy()
-    decisions_with_boxes: List[Tuple[AdvisoryDecision, List[int]]] = []
-
+    raw_detections: List[Tuple[str, float, List[int]]] = []
     if results and len(results[0].boxes) > 0:
         boxes = results[0].boxes
         names_map = results[0].names
-
         for i in range(len(boxes)):
             xyxy = boxes.xyxy[i].cpu().numpy().astype(int).tolist()
             cls_id = int(boxes.cls[i].item())
             conf = float(boxes.conf[i].item())
             raw_label = names_map.get(cls_id, "Plastic")
+            raw_detections.append((raw_label, conf, xyxy))
 
-            # Suy diễn vai trò BFO dựa trên Thực thể + Ngữ cảnh
-            decision = engine.evaluate(
-                detected_label=raw_label,
-                confidence=conf,
-                context=context,
-            )
-            decisions_with_boxes.append((decision, xyxy))
+    return img_bgr, raw_detections, t_elapsed_ms
 
-            # Vẽ Bounding Box với màu sắc tương ứng với Vai trò (Role) sau suy diễn
-            x1, y1, x2, y2 = xyxy
-            box_color = ROLE_BGR_COLORS.get(decision.assigned_role, (0, 200, 255))
-            cv2.rectangle(annotated_bgr, (x1, y1), (x2, y2), box_color, 3)
 
-            tag_text = f"[{ i + 1 }] {decision.material_category} ({conf:.0%})"
-            (tw, th), _ = cv2.getTextSize(tag_text, cv2.FONT_HERSHEY_SIMPLEX, 0.65, 2)
-            y_text_bg = max(y1 - th - 10, 0)
-            cv2.rectangle(annotated_bgr, (x1, y_text_bg), (x1 + tw + 10, y_text_bg + th + 10), box_color, -1)
-            cv2.putText(
-                annotated_bgr,
-                tag_text,
-                (x1 + 5, y_text_bg + th + 3),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.65,
-                (255, 255, 255),
-                2,
-            )
+def evaluate_and_annotate(
+    img_bgr: np.ndarray,
+    raw_detections: List[Tuple[str, float, List[int]]],
+    engine: BFOReasoningEngine,
+    per_object_contexts: List[ObservationContext],
+) -> Tuple[np.ndarray, List[Tuple[AdvisoryDecision, List[int]]]]:
+    """Suy diễn BFO cho từng thực thể theo ngữ cảnh riêng và vẽ Bounding Box đổi màu theo Role."""
+    annotated_bgr = img_bgr.copy()
+    decisions_with_boxes: List[Tuple[AdvisoryDecision, List[int]]] = []
+
+    for idx, ((raw_label, conf, xyxy), ctx) in enumerate(zip(raw_detections, per_object_contexts)):
+        decision = engine.evaluate(
+            detected_label=raw_label,
+            confidence=conf,
+            context=ctx,
+        )
+        decisions_with_boxes.append((decision, xyxy))
+
+        x1, y1, x2, y2 = xyxy
+        box_color = ROLE_BGR_COLORS.get(decision.assigned_role, (0, 200, 255))
+        cv2.rectangle(annotated_bgr, (x1, y1), (x2, y2), box_color, 3)
+
+        tag_text = f"[{idx + 1}] {decision.material_category} ({conf:.0%})"
+        (tw, th), _ = cv2.getTextSize(tag_text, cv2.FONT_HERSHEY_SIMPLEX, 0.65, 2)
+        y_text_bg = max(y1 - th - 10, 0)
+        cv2.rectangle(annotated_bgr, (x1, y_text_bg), (x1 + tw + 10, y_text_bg + th + 10), box_color, -1)
+        cv2.putText(
+            annotated_bgr,
+            tag_text,
+            (x1 + 5, y_text_bg + th + 3),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.65,
+            (255, 255, 255),
+            2,
+        )
 
     annotated_rgb = cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB)
-    return annotated_rgb, decisions_with_boxes, t_elapsed_ms
+    return annotated_rgb, decisions_with_boxes
 
 
 def load_final_epoch_metrics(csv_path: Path) -> Optional[Dict[str, float]]:
@@ -196,13 +199,14 @@ with st.sidebar:
 
     contamination_labels = {
         ContaminationState.CLEAN_INTACT: "✨ Sạch sẽ & Nguyên vẹn (Clean & Intact)",
+        ContaminationState.RESIDUAL_LIQUID: "💧 Còn chất lỏng bên trong (Residual Liquid)",
         ContaminationState.FOOD_GREASE_SOILED: "🍔 Bám bẩn dầu mỡ / Thức ăn thừa (Food/Grease Soiled)",
         ContaminationState.CHEMICAL_CONTAMINATED: "☣️ Nhiễm hóa chất độc hại / Dịch y tế (Chemical/Bio Hazard)",
         ContaminationState.BROKEN_SHARP: "🔨 Vỡ vụn sắc nhọn / Biến dạng rò rỉ (Broken & Sharp)",
     }
 
     selected_contamination = st.radio(
-        "1. Tình trạng vật lý bề mặt vật thể:",
+        "1. Tình trạng vật lý mặc định:",
         options=list(contamination_labels.keys()),
         format_func=lambda x: contamination_labels[x],
         index=0,
@@ -225,12 +229,12 @@ with st.sidebar:
     cond_a_unfulfilled = st.checkbox(
         "Điều kiện (a): Vật thể đã hết công năng thiết kế ban đầu",
         value=True,
-        disabled=True,
+        help="Bỏ chọn để mô phỏng vật thể vẫn còn thực hiện được công năng thiết kế (chưa phải rác).",
     )
     cond_b_disposal = st.checkbox(
         "Điều kiện (b): Người sở hữu có ý định thải bỏ tại trạm",
         value=True,
-        disabled=True,
+        help="Bỏ chọn để mô phỏng chưa có ý định thải bỏ.",
     )
 
     st.divider()
@@ -253,7 +257,15 @@ with st.sidebar:
 
     st.divider()
     st.success(model_status_msg)
-    st.info(f"OWL Schema: {'Đã kết nối waste_bfo.owl' if bfo_engine.owl_loaded else 'Chế độ Rule-based độc lập'}")
+    if bfo_engine.owl_loaded:
+        st.info(
+            f"OWL TBox: Đã nạp `waste_bfo.owl` "
+            f"({bfo_engine.owl_stats['classes']} classes, "
+            f"{bfo_engine.owl_stats['object_properties']} obj props, "
+            f"{bfo_engine.owl_stats['data_properties']} data props)"
+        )
+    else:
+        st.warning("Chưa nạp được tệp knowledge/waste_bfo.owl!")
 
 current_context = ObservationContext(
     contamination=selected_contamination,
@@ -306,13 +318,32 @@ with tab_agent:
             input_image_pil = Image.open(camera_photo)
 
     if input_image_pil is not None:
-        annotated_img, detections, latency_ms = run_perception_and_reasoning(
+        img_bgr, raw_detections, latency_ms = run_yolo_perception(
             image_pil=input_image_pil,
             model=yolo_model,
-            engine=bfo_engine,
-            context=current_context,
             iou_threshold=iou_slider,
             min_det_conf=min_conf_slider,
+        )
+
+        # Xây dựng ngữ cảnh cho từng vật thể (kế thừa mặc định từ Sidebar hoặc ghi đè riêng)
+        per_object_contexts: List[ObservationContext] = []
+        for idx in range(1, len(raw_detections) + 1):
+            override_state = st.session_state.get(f"obj_state_{idx}", None)
+            chosen_contam = override_state if override_state is not None else current_context.contamination
+            per_object_contexts.append(
+                ObservationContext(
+                    contamination=chosen_contam,
+                    infrastructure=current_context.infrastructure,
+                    designed_function_fulfilled=current_context.designed_function_fulfilled,
+                    disposal_intention=current_context.disposal_intention,
+                )
+            )
+
+        annotated_img, detections = evaluate_and_annotate(
+            img_bgr=img_bgr,
+            raw_detections=raw_detections,
+            engine=bfo_engine,
+            per_object_contexts=per_object_contexts,
         )
 
         # Hàng chỉ số tổng quan PEAS
@@ -340,9 +371,8 @@ with tab_agent:
                 use_container_width=True,
             )
             st.caption(
-                "💡 **Thử nghiệm tính năng động của BFO:** Hãy giữ nguyên bức ảnh này và bấm đổi **Tình trạng vật lý** "
-                "ở thanh công cụ bên trái từ *Sạch sẽ* sang *Bám bẩn dầu mỡ* hoặc *Nhiễm hóa chất*. "
-                "Bạn sẽ thấy màu khung Bounding Box và Thùng rác đích tự động chuyển hóa mà không cần gán nhãn lại!"
+                "💡 **Thử nghiệm tính năng động của BFO:** Giữ nguyên ảnh và thay đổi **Tình trạng vật lý** "
+                "ở Sidebar hoặc trực tiếp trên từng vật thể bên phải — màu Bounding Box và Vai trò BFO sẽ tự động chuyển hóa!"
             )
 
         with col_reason:
@@ -355,7 +385,6 @@ with tab_agent:
                 )
             else:
                 for idx, (dec, bbox_coords) in enumerate(detections, start=1):
-                    # Cảnh báo khẩn cấp nếu là Rác Nguy Hại (Zero-tolerance PEAS)
                     if dec.is_hazardous_alert:
                         st.error(
                             f"🚨 **CẢNH BÁO AN TOÀN CẤP ĐỘ CAO (Vật thể #{idx} - {dec.material_category}):** "
@@ -367,41 +396,57 @@ with tab_agent:
                             f"(dưới ngưỡng an toàn PEAS 60%). Chưa đưa ra khuyến nghị vứt rác tự động."
                         )
 
-                    # Khung hiển thị Thùng rác đích với màu chuẩn
                     st.markdown(
                         f"""
                         <div style="border-left: 8px solid {dec.target_bin_color_hex}; background-color: rgba(128,128,128,0.08);
-                                    padding: 14px 18px; border-radius: 8px; margin-bottom: 12px;">
+                                    padding: 14px 18px; border-radius: 8px; margin-bottom: 8px;">
                             <h4 style="margin: 0; color: {dec.target_bin_color_hex};">
                                 Vật thể #{idx}: {dec.target_bin_badge} — {dec.target_bin_name}
                             </h4>
                             <p style="margin: 6px 0 0 0; font-size: 0.95rem;">
-                                <b>Thực thể Vật chất (YOLOv12):</b> <code>{dec.material_category}</code> ({dec.vietnamese_material_name})
+                                <b>Thực thể (YOLOv12):</b> <code>{dec.material_category}</code> ({dec.vietnamese_material_name})
                                 &nbsp;|&nbsp; <b>Confidence:</b> <code>{dec.confidence:.1%}</code>
-                                &nbsp;|&nbsp; <b>Tọa độ Box:</b> <code>{bbox_coords}</code>
+                                &nbsp;|&nbsp; <b>Box:</b> <code>{bbox_coords}</code>
                             </p>
                         </div>
                         """,
                         unsafe_allow_html=True,
                     )
 
-                    with st.expander(f"🔎 Giải phẫu Chuỗi Suy diễn BFO & Hướng dẫn Sơ chế (Vật thể #{idx})", expanded=True):
+                    # Bộ chọn ngữ cảnh riêng cho từng vật thể
+                    state_options = list(contamination_labels.keys())
+                    current_state = per_object_contexts[idx - 1].contamination
+                    st.selectbox(
+                        f"Ngữ cảnh vật lý riêng cho Vật thể #{idx}:",
+                        options=state_options,
+                        index=state_options.index(current_state),
+                        format_func=lambda x: contamination_labels[x],
+                        key=f"obj_state_{idx}",
+                    )
+
+                    with st.expander(f"🔎 Giải phẫu Suy diễn BFO & Hướng dẫn Sơ chế (Vật thể #{idx})", expanded=True):
                         st.markdown(f"- **Định danh Thực thể (`BFO:0000040`):** `{dec.bfo_entity_iri}`")
                         st.markdown(f"- **Công năng thiết kế (`BFO:0000034`):** {dec.designed_function}")
                         st.markdown(
                             "- **Đặc tính cố hữu (`BFO:0000016`):** "
                             + ", ".join(f"`{d}`" for d in dec.inherent_dispositions)
                         )
-                        st.markdown(f"- **Vai trò được gán theo ngữ cảnh (`BFO:0000023`):** **`{dec.assigned_role.value}`**")
+                        st.markdown(f"- **Vai trò Ngữ cảnh (`BFO:0000023`):** **`{dec.assigned_role.value}`**")
+                        st.markdown(f"- **Quy trình Hiện thực hóa (`BFO:0000015`):** `{dec.target_process}`")
+                        st.markdown(f"- **Mã phân loại EWC:** `{dec.ewc_code}`")
 
-                        st.markdown("**Biểu thức Suy diễn Logic Vị từ (First-Order Logic Trace):**")
+                        st.markdown("**Biểu thức Suy diễn Logic Vị từ (FOL Trace):**")
                         st.code(dec.fol_inference_trace, language="prolog")
 
-                        st.markdown("**Kiểm tra 3 Điều kiện Định nghĩa Rác của Milivinti (2025 - Section 4.2):**")
+                        if dec.rdf_triples:
+                            st.markdown("**Bộ ba Tri thức OWL ABox (`RDF Triples`):**")
+                            st.code("\n".join(dec.rdf_triples), language="turtle")
+
+                        st.markdown("**Kiểm tra 3 Điều kiện Định nghĩa Rác (Milivinti, 2025 - Section 4.2):**")
                         for k_cond, v_cond in dec.bfo_conditions_check.items():
                             st.markdown(f"  - *{k_cond}:* **{v_cond}**")
 
-                        st.markdown("**🛠️ Quy trình Sơ chế tại nguồn trước khi bỏ vào thùng (Actuator Advisory):**")
+                        st.markdown("**🛠️ Quy trình Sơ chế tại nguồn (Actuator Advisory):**")
                         for step_i, step_text in enumerate(dec.preprocessing_steps, start=1):
                             st.markdown(f"  {step_i}. {step_text}")
     else:
@@ -466,22 +511,12 @@ with tab_metrics:
 with tab_ontology:
     st.subheader("🧠 Cấu trúc Bản thể học BFO (Milivinti, 2025 - FOIS Proceedings)")
     st.markdown(
-        "Khác với cách tiếp cận truyền thống coi *'rác'* là thuộc tính cố hữu của vật thể, khung **Basic Formal Ontology (BFO)** "
+        "Dữ liệu bảng dưới đây được trích xuất **trực tiếp từ tệp `knowledge/waste_bfo.owl`** qua `owlready2`, "
         "tách biệt rõ **Thực thể Vật chất (`BFO:0000040`)**, **Công năng thiết kế (`BFO:0000034`)**, "
-        "**Đặc tính cố hữu (`BFO:0000016`)** và **Vai trò phụ thuộc ngữ cảnh (`BFO:0000023`)**."
+        "**Đặc tính cố hữu (`BFO:0000016`)**, **Vai trò ngữ cảnh (`BFO:0000023`)** và **Quy trình (`BFO:0000015`)**."
     )
 
-    ontology_table_rows = []
-    for cat, prof in MATERIAL_KNOWLEDGE_BASE.items():
-        ontology_table_rows.append({
-            "Class YOLOv12": cat.value,
-            "Tên Tiếng Việt": prof.vietnamese_name,
-            "Định danh BFO (IRI)": prof.bfo_iri,
-            "Mã EWC (Châu Âu)": prof.ewc_reference_code,
-            "Công năng Thiết kế (BFO:0000034)": prof.designed_function.value,
-            "Đặc tính Cố hữu (BFO:0000016)": " | ".join(d.name for d in prof.inherent_dispositions),
-        })
-
+    ontology_table_rows = bfo_engine.get_ontology_overview_rows()
     st.table(ontology_table_rows)
 
     if OWL_FILE_PATH.exists():

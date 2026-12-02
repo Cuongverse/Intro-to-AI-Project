@@ -11,42 +11,78 @@
     <owl:Ontology rdf:about="http://www.hust.edu.vn/ai/ontologies/2025/waste-bfo">
         <rdfs:label xml:lang="en">BFO-Based Context-Aware Waste Management Ontology</rdfs:label>
         <rdfs:comment xml:lang="vi">Bản thể học phân loại rác thải dựa trên ngữ cảnh theo khung Basic Formal Ontology (Milivinti, 2025) kết hợp đầu ra thị giác YOLOv12 (Dipo et al., 2025).</rdfs:comment>
-        <owl:versionInfo>1.0.0</owl:versionInfo>
+        <owl:versionInfo>2.0.0</owl:versionInfo>
     </owl:Ontology>
 
     <!-- ===================================================================== -->
-    <!-- 1. KHAI BÁO CÁC QUAN HỆ ĐỐI TƯỢNG (OBJECT PROPERTIES - FIGURE 1)      -->
+    <!-- 1. ANNOTATION & DATA PROPERTIES (METADATA, EWC & CONTEXT ATTRIBUTES)  -->
     <!-- ===================================================================== -->
 
-    <!-- Quan hệ: Thực thể vật chất mang Đặc tính cố hữu (has_disposition) -->
+    <owl:AnnotationProperty rdf:about="#yolo_class_name">
+        <rdfs:label xml:lang="en">yolo_class_name</rdfs:label>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="#vietnamese_name">
+        <rdfs:label xml:lang="en">vietnamese_name</rdfs:label>
+    </owl:AnnotationProperty>
+
+    <owl:AnnotationProperty rdf:about="#ewc_code">
+        <rdfs:label xml:lang="en">ewc_code</rdfs:label>
+        <rdfs:comment xml:lang="en">European Waste Catalogue (EWC) reference code</rdfs:comment>
+    </owl:AnnotationProperty>
+
+    <owl:DatatypeProperty rdf:about="#has_contamination_state">
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">has_contamination_state</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#has_infrastructure_context">
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+        <rdfs:label xml:lang="en">has_infrastructure_context</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#is_function_fulfilled">
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:label xml:lang="en">is_function_fulfilled</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <owl:DatatypeProperty rdf:about="#has_disposal_intention">
+        <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+        <rdfs:label xml:lang="en">has_disposal_intention</rdfs:label>
+    </owl:DatatypeProperty>
+
+    <!-- ===================================================================== -->
+    <!-- 2. OBJECT PROPERTIES (MILIVINTI 2025 - FIGURE 1)                      -->
+    <!-- ===================================================================== -->
+
     <owl:ObjectProperty rdf:about="#has_disposition">
         <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
         <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
         <rdfs:label xml:lang="en">has_disposition</rdfs:label>
     </owl:ObjectProperty>
 
-    <!-- Quan hệ: Thực thể vật chất có Công năng thiết kế (has_function) -->
     <owl:ObjectProperty rdf:about="#has_function">
         <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
         <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000034"/>
         <rdfs:label xml:lang="en">has_function</rdfs:label>
     </owl:ObjectProperty>
 
-    <!-- Quan hệ: Thực thể vật chất đảm nhận Vai trò theo ngữ cảnh (has_role) -->
     <owl:ObjectProperty rdf:about="#has_role">
         <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
         <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
         <rdfs:label xml:lang="en">has_role</rdfs:label>
     </owl:ObjectProperty>
 
-    <!-- Quan hệ: Thực thể khả hiện được hiện thực hóa trong Quy trình (realized_in) -->
     <owl:ObjectProperty rdf:about="#realized_in">
         <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000017"/>
         <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000015"/>
         <rdfs:label xml:lang="en">realized_in</rdfs:label>
     </owl:ObjectProperty>
 
-    <!-- Quan hệ bộ phận (part_of): Quy trình Tái chế là một phần của Quản lý chất thải -->
     <owl:ObjectProperty rdf:about="#part_of">
         <rdfs:domain rdf:resource="http://purl.obolibrary.org/obo/BFO_0000015"/>
         <rdfs:range rdf:resource="http://purl.obolibrary.org/obo/BFO_0000015"/>
@@ -54,147 +90,64 @@
     </owl:ObjectProperty>
 
     <!-- ===================================================================== -->
-    <!-- 2. CÁC LỚP NỀN TẢNG CẤP CAO BFO (TOP-LEVEL BFO CLASSES - FIGURE 1)    -->
+    <!-- 3. TOP-LEVEL BFO CLASSES (BFO 2020)                                   -->
     <!-- ===================================================================== -->
 
-    <!-- BFO:0000040 - Material Entity (Thực thể vật chất độc lập) -->
     <owl:Class rdf:about="http://purl.obolibrary.org/obo/BFO_0000040">
         <rdfs:label xml:lang="en">Material Entity (BFO:0000040)</rdfs:label>
     </owl:Class>
 
-    <!-- BFO:0000017 - Realizable Entity (Thực thể khả hiện) -->
     <owl:Class rdf:about="http://purl.obolibrary.org/obo/BFO_0000017">
         <rdfs:label xml:lang="en">Realizable Entity (BFO:0000017)</rdfs:label>
     </owl:Class>
 
-    <!-- BFO:0000016 - Disposition (Đặc tính cố hữu - Con của Realizable Entity) -->
     <owl:Class rdf:about="http://purl.obolibrary.org/obo/BFO_0000016">
         <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000017"/>
         <rdfs:label xml:lang="en">Disposition (BFO:0000016)</rdfs:label>
     </owl:Class>
 
-    <!-- BFO:0000023 - Role (Vai trò phụ thuộc ngữ cảnh - Con của Realizable Entity) -->
     <owl:Class rdf:about="http://purl.obolibrary.org/obo/BFO_0000023">
         <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000017"/>
         <rdfs:label xml:lang="en">Role (BFO:0000023)</rdfs:label>
     </owl:Class>
 
-    <!-- BFO:0000034 - Function (Công năng thiết kế - Con của Disposition) -->
     <owl:Class rdf:about="http://purl.obolibrary.org/obo/BFO_0000034">
         <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
         <rdfs:label xml:lang="en">Function (BFO:0000034)</rdfs:label>
     </owl:Class>
 
-    <!-- BFO:0000015 - Process (Quy trình hoạt động) -->
     <owl:Class rdf:about="http://purl.obolibrary.org/obo/BFO_0000015">
         <rdfs:label xml:lang="en">Process (BFO:0000015)</rdfs:label>
     </owl:Class>
 
     <!-- ===================================================================== -->
-    <!-- 3. SÁU LỚP THỰC THỂ VẬT CHẤT TỪ YOLOv12 (DOMAIN MATERIAL ENTITIES)    -->
+    <!-- 4. PROCESSES (BFO:0000015)                                            -->
     <!-- ===================================================================== -->
 
-    <owl:Class rdf:about="#Plastic">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
-        <rdfs:label xml:lang="en">Plastic Artifact</rdfs:label>
-        <rdfs:comment xml:lang="vi">Nhựa và bao bì Polymer (PET, HDPE, Túi nilon, Tuýp nhựa) - Class ID 0</rdfs:comment>
+    <owl:Class rdf:about="#FunctionalUseProcess">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000015"/>
+        <rdfs:label xml:lang="en">Functional Use Process</rdfs:label>
     </owl:Class>
 
-    <owl:Class rdf:about="#Metal_Battery">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
-        <rdfs:label xml:lang="en">Electrochemical Battery and Metal</rdfs:label>
-        <rdfs:comment xml:lang="vi">Pin, Ắc quy và kim loại chứa hóa chất điện phân - Class ID 1</rdfs:comment>
+    <owl:Class rdf:about="#ContainmentUseProcess">
+        <rdfs:subClassOf rdf:resource="#FunctionalUseProcess"/>
+        <rdfs:label xml:lang="en">Containment Use Process</rdfs:label>
     </owl:Class>
 
-    <owl:Class rdf:about="#Paper">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
-        <rdfs:label xml:lang="en">Cellulose Paper Product</rdfs:label>
-        <rdfs:comment xml:lang="vi">Giấy viết, báo chí và bìa Carton - Class ID 2</rdfs:comment>
+    <owl:Class rdf:about="#EnergySupplyProcess">
+        <rdfs:subClassOf rdf:resource="#FunctionalUseProcess"/>
+        <rdfs:label xml:lang="en">Energy Supply Process</rdfs:label>
     </owl:Class>
 
-    <owl:Class rdf:about="#Glass">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
-        <rdfs:label xml:lang="en">Silicate Glass Container</rdfs:label>
-        <rdfs:comment xml:lang="vi">Chai lọ và vật dụng thủy tinh - Class ID 3</rdfs:comment>
+    <owl:Class rdf:about="#InformationUseProcess">
+        <rdfs:subClassOf rdf:resource="#FunctionalUseProcess"/>
+        <rdfs:label xml:lang="en">Information Carrier Use Process</rdfs:label>
     </owl:Class>
 
-    <owl:Class rdf:about="#Organic">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
-        <rdfs:label xml:lang="en">Biological Organic Matter</rdfs:label>
-        <rdfs:comment xml:lang="vi">Thực phẩm thừa và phế phẩm hữu cơ sinh học - Class ID 4</rdfs:comment>
+    <owl:Class rdf:about="#ClinicalUseProcess">
+        <rdfs:subClassOf rdf:resource="#FunctionalUseProcess"/>
+        <rdfs:label xml:lang="en">Clinical Protection Use Process</rdfs:label>
     </owl:Class>
-
-    <owl:Class rdf:about="#Medical">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
-        <rdfs:label xml:lang="en">Clinical Medical Artifact</rdfs:label>
-        <rdfs:comment xml:lang="vi">Vật tư y tế thải bỏ (Bơm kim tiêm, khẩu trang, găng tay, vỉ thuốc) - Class ID 5</rdfs:comment>
-    </owl:Class>
-
-    <!-- ===================================================================== -->
-    <!-- 4. CÁC LỚP ĐẶC TÍNH CỐ HỮU & CÔNG NĂNG (DISPOSITIONS & FUNCTIONS)     -->
-    <!-- ===================================================================== -->
-
-    <owl:Class rdf:about="#MechanicalRecyclability">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
-        <rdfs:label xml:lang="en">Mechanical Recyclability Disposition</rdfs:label>
-    </owl:Class>
-
-    <owl:Class rdf:about="#Biodegradability">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
-        <rdfs:label xml:lang="en">Biodegradability Disposition</rdfs:label>
-    </owl:Class>
-
-    <owl:Class rdf:about="#ToxicityHazard">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
-        <rdfs:label xml:lang="en">Chemical Toxicity Hazard Disposition</rdfs:label>
-    </owl:Class>
-
-    <owl:Class rdf:about="#InfectiousBiohazard">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
-        <rdfs:label xml:lang="en">Infectious Biohazard Disposition</rdfs:label>
-    </owl:Class>
-
-    <owl:Class rdf:about="#PackagingContainmentFunction">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000034"/>
-        <rdfs:label xml:lang="en">Packaging and Containment Function</rdfs:label>
-    </owl:Class>
-
-    <owl:Class rdf:about="#EnergyStorageFunction">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000034"/>
-        <rdfs:label xml:lang="en">Electrochemical Energy Storage Function</rdfs:label>
-    </owl:Class>
-
-    <!-- ===================================================================== -->
-    <!-- 5. CÁC LỚP VAI TRÒ ĐỘNG THEO NGỮ CẢNH (CONTEXT-DEPENDENT BFO ROLES)   -->
-    <!-- ===================================================================== -->
-
-    <owl:Class rdf:about="#RecyclableResourceRole">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
-        <rdfs:label xml:lang="en">Recyclable Resource Role</rdfs:label>
-        <rdfs:comment xml:lang="vi">Vai trò Tài nguyên Tái chế -> Chỉ định Thùng Vàng</rdfs:comment>
-    </owl:Class>
-
-    <owl:Class rdf:about="#OrganicCompostRole">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
-        <rdfs:label xml:lang="en">Organic Compost Role</rdfs:label>
-        <rdfs:comment xml:lang="vi">Vai trò Nguyên liệu Hữu cơ -> Chỉ định Thùng Xanh Lá</rdfs:comment>
-    </owl:Class>
-
-    <owl:Class rdf:about="#ResidualWasteRole">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
-        <rdfs:label xml:lang="en">Residual Waste Role</rdfs:label>
-        <rdfs:comment xml:lang="vi">Vai trò Rác Sinh hoạt Còn lại (khi thỏa mãn điều kiện a, b, c của Milivinti) -> Chỉ định Thùng Xám/Trắng</rdfs:comment>
-    </owl:Class>
-
-    <owl:Class rdf:about="#HazardousWasteRole">
-        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
-        <rdfs:label xml:lang="en">Hazardous Waste Role</rdfs:label>
-        <rdfs:comment xml:lang="vi">Vai trò Rác Nguy hại Đặc biệt (Zero-tolerance) -> Chỉ định Thùng Đỏ</rdfs:comment>
-    </owl:Class>
-
-    <!-- ===================================================================== -->
-    <!-- 6. CÁC QUY TRÌNH XỬ LÝ (PROCESSES - BFO:0000015)                      -->
-    <!-- ===================================================================== -->
 
     <owl:Class rdf:about="#WasteManagementProcess">
         <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000015"/>
@@ -203,12 +156,391 @@
 
     <owl:Class rdf:about="#RecyclingProcess">
         <rdfs:subClassOf rdf:resource="#WasteManagementProcess"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#part_of"/>
+                <owl:someValuesFrom rdf:resource="#WasteManagementProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
         <rdfs:label xml:lang="en">Recycling Process</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#CompostingProcess">
+        <rdfs:subClassOf rdf:resource="#WasteManagementProcess"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#part_of"/>
+                <owl:someValuesFrom rdf:resource="#WasteManagementProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">Biological Composting Process</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ResidualDisposalProcess">
+        <rdfs:subClassOf rdf:resource="#WasteManagementProcess"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#part_of"/>
+                <owl:someValuesFrom rdf:resource="#WasteManagementProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">Residual Disposal Process (Incineration / Landfill)</rdfs:label>
     </owl:Class>
 
     <owl:Class rdf:about="#HazardousContainmentProcess">
         <rdfs:subClassOf rdf:resource="#WasteManagementProcess"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#part_of"/>
+                <owl:someValuesFrom rdf:resource="#WasteManagementProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
         <rdfs:label xml:lang="en">Hazardous Containment Process</rdfs:label>
+    </owl:Class>
+
+    <!-- ===================================================================== -->
+    <!-- 5. DISPOSITIONS (BFO:0000016) & FUNCTIONS (BFO:0000034)               -->
+    <!-- ===================================================================== -->
+
+    <owl:Class rdf:about="#MechanicalRecyclability">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#RecyclingProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">MechanicalRecyclability</rdfs:label>
+        <vietnamese_name xml:lang="vi">Khả năng tái chế cơ/nhiệt</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Biodegradability">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#CompostingProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">Biodegradability</rdfs:label>
+        <vietnamese_name xml:lang="vi">Khả năng phân hủy sinh học</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ToxicityHazard">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#HazardousContainmentProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">ToxicityHazard</rdfs:label>
+        <vietnamese_name xml:lang="vi">Độc hại hóa học / Rò rỉ kim loại nặng</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#InfectiousBiohazard">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#HazardousContainmentProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">InfectiousBiohazard</rdfs:label>
+        <vietnamese_name xml:lang="vi">Nguy cơ lây nhiễm sinh học</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#SharpPhysicalHazard">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#ResidualDisposalProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">SharpPhysicalHazard</rdfs:label>
+        <vietnamese_name xml:lang="vi">Nguy cơ sát thương cơ học sắc nhọn</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#InertStability">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000016"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#ResidualDisposalProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">InertStability</rdfs:label>
+        <vietnamese_name xml:lang="vi">Trơ hóa học, bền vững vật lý</vietnamese_name>
+    </owl:Class>
+
+    <!-- Designed Functions (Only for artifacts, NOT natural BiologicalOrganicMatter) -->
+    <owl:Class rdf:about="#PackagingContainmentFunction">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000034"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#ContainmentUseProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">PackagingContainmentFunction</rdfs:label>
+        <vietnamese_name xml:lang="vi">Công năng chứa đựng &amp; bao gói</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#EnergyStorageFunction">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000034"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#EnergySupplyProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">EnergyStorageFunction</rdfs:label>
+        <vietnamese_name xml:lang="vi">Công năng lưu trữ &amp; cấp năng lượng điện hóa</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#InformationCarrierFunction">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000034"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#InformationUseProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">InformationCarrierFunction</rdfs:label>
+        <vietnamese_name xml:lang="vi">Công năng in ấn &amp; mang thông tin / đóng gói sợi</vietnamese_name>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ClinicalProtectionFunction">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000034"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#ClinicalUseProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">ClinicalProtectionFunction</rdfs:label>
+        <vietnamese_name xml:lang="vi">Công năng bảo hộ &amp; điều trị y tế</vietnamese_name>
+    </owl:Class>
+
+    <!-- ===================================================================== -->
+    <!-- 6. CONTEXT-DEPENDENT ROLES (BFO:0000023)                              -->
+    <!-- ===================================================================== -->
+
+    <owl:Class rdf:about="#InUseArtifactRole">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#FunctionalUseProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">InUseArtifactRole</rdfs:label>
+        <rdfs:comment xml:lang="vi">Vai trò vật dụng còn công năng / chưa có ý định thải bỏ (Chưa phải rác)</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="#RecyclableResourceRole">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#RecyclingProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">RecyclableResourceRole</rdfs:label>
+        <rdfs:comment xml:lang="vi">Vai trò Tài nguyên Tái chế -&gt; Chỉ định Thùng Vàng</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="#OrganicCompostRole">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#CompostingProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">OrganicCompostRole</rdfs:label>
+        <rdfs:comment xml:lang="vi">Vai trò Nguyên liệu Hữu cơ -&gt; Chỉ định Thùng Xanh Lá</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="#ResidualWasteRole">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#ResidualDisposalProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">ResidualWasteRole</rdfs:label>
+        <rdfs:comment xml:lang="vi">Vai trò Rác Sinh hoạt Còn lại (thỏa mãn điều kiện a, b, c của Milivinti) -&gt; Chỉ định Thùng Xám/Trắng</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="#HazardousWasteRole">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000023"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#realized_in"/>
+                <owl:someValuesFrom rdf:resource="#HazardousContainmentProcess"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">HazardousWasteRole</rdfs:label>
+        <rdfs:comment xml:lang="vi">Vai trò Rác Nguy hại Đặc biệt (Zero-tolerance) -&gt; Chỉ định Thùng Đỏ</rdfs:comment>
+    </owl:Class>
+
+    <!-- ===================================================================== -->
+    <!-- 7. SIX MATERIAL ENTITY CLASSES FROM YOLOv12 (BFO:0000040)             -->
+    <!-- ===================================================================== -->
+
+    <owl:Class rdf:about="#Plastic">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_function"/>
+                <owl:someValuesFrom rdf:resource="#PackagingContainmentFunction"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#MechanicalRecyclability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#InertStability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <yolo_class_name>Plastic</yolo_class_name>
+        <vietnamese_name xml:lang="vi">Nhựa &amp; Bao bì Polymer (PET, HDPE, Túi nilon)</vietnamese_name>
+        <ewc_code>EWC 15 01 02 / 20 01 39</ewc_code>
+        <rdfs:label xml:lang="en">PlasticArtifact</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Metal_Battery">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_function"/>
+                <owl:someValuesFrom rdf:resource="#EnergyStorageFunction"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#ToxicityHazard"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#MechanicalRecyclability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <yolo_class_name>Metal_Battery</yolo_class_name>
+        <vietnamese_name xml:lang="vi">Pin, Ắc quy &amp; Linh kiện Kim loại Nguy hại</vietnamese_name>
+        <ewc_code>EWC 20 01 33* / 16 06 01*</ewc_code>
+        <rdfs:label xml:lang="en">ElectrochemicalBatteryCell</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Paper">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_function"/>
+                <owl:someValuesFrom rdf:resource="#InformationCarrierFunction"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#MechanicalRecyclability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#Biodegradability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <yolo_class_name>Paper</yolo_class_name>
+        <vietnamese_name xml:lang="vi">Giấy, Báo chí &amp; Bìa Carton</vietnamese_name>
+        <ewc_code>EWC 15 01 01 / 20 01 01</ewc_code>
+        <rdfs:label xml:lang="en">CellulosePaperProduct</rdfs:label>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Glass">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_function"/>
+                <owl:someValuesFrom rdf:resource="#PackagingContainmentFunction"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#MechanicalRecyclability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#InertStability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <yolo_class_name>Glass</yolo_class_name>
+        <vietnamese_name xml:lang="vi">Thủy tinh &amp; Chai lọ Kính</vietnamese_name>
+        <ewc_code>EWC 15 01 07 / 20 01 02</ewc_code>
+        <rdfs:label xml:lang="en">SilicateGlassContainer</rdfs:label>
+    </owl:Class>
+
+    <!-- Organic: Natural biological matter has NO designed Function (BFO:0000034) -->
+    <owl:Class rdf:about="#Organic">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#Biodegradability"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <yolo_class_name>Organic</yolo_class_name>
+        <vietnamese_name xml:lang="vi">Rác Hữu cơ &amp; Phế phẩm Sinh học</vietnamese_name>
+        <ewc_code>EWC 20 01 08</ewc_code>
+        <rdfs:label xml:lang="en">BiologicalOrganicMatter</rdfs:label>
+        <rdfs:comment xml:lang="vi">Thực thể sinh học tự nhiên: không có Công năng thiết kế nhân tạo (Function - BFO:0000034).</rdfs:comment>
+    </owl:Class>
+
+    <owl:Class rdf:about="#Medical">
+        <rdfs:subClassOf rdf:resource="http://purl.obolibrary.org/obo/BFO_0000040"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_function"/>
+                <owl:someValuesFrom rdf:resource="#ClinicalProtectionFunction"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#InfectiousBiohazard"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#ToxicityHazard"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="#has_disposition"/>
+                <owl:someValuesFrom rdf:resource="#SharpPhysicalHazard"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <yolo_class_name>Medical</yolo_class_name>
+        <vietnamese_name xml:lang="vi">Rác thải Y tế (Kim tiêm, Khẩu trang, Găng tay, Thuốc)</vietnamese_name>
+        <ewc_code>EWC 18 01 01 / 18 01 03* / 20 01 31*</ewc_code>
+        <rdfs:label xml:lang="en">ClinicalMedicalArtifact</rdfs:label>
     </owl:Class>
 
 </rdf:RDF>
