@@ -9,6 +9,7 @@ Môi trường chạy: Máy tính cá nhân (streamlit run app.py).
 
 from __future__ import annotations
 import csv
+import hashlib
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -318,12 +319,33 @@ with tab_agent:
             input_image_pil = Image.open(camera_photo)
 
     if input_image_pil is not None:
-        img_bgr, raw_detections, latency_ms = run_yolo_perception(
-            image_pil=input_image_pil,
-            model=yolo_model,
-            iou_threshold=iou_slider,
-            min_det_conf=min_conf_slider,
-        )
+        img_rgb_for_hash = np.array(input_image_pil.convert("RGB"))
+        img_hash = hashlib.md5(img_rgb_for_hash.tobytes()).hexdigest()
+        yolo_cache_key = (img_hash, img_rgb_for_hash.shape, iou_slider, min_conf_slider)
+
+        # Nếu đổi ảnh mới, xóa override ngữ cảnh của các vật thể cũ
+        if st.session_state.get("_last_img_hash") != img_hash:
+            st.session_state["_last_img_hash"] = img_hash
+            for k in [k for k in st.session_state.keys() if k.startswith("obj_state_")]:
+                del st.session_state[k]
+
+        # Nếu người dùng vừa đổi "Tình trạng vật lý mặc định" ở Sidebar, đồng bộ lại cho các vật thể
+        if st.session_state.get("_prev_sidebar_contam") != current_context.contamination:
+            st.session_state["_prev_sidebar_contam"] = current_context.contamination
+            for k in [k for k in st.session_state.keys() if k.startswith("obj_state_")]:
+                del st.session_state[k]
+
+        if st.session_state.get("_yolo_cache_key") == yolo_cache_key:
+            img_bgr, raw_detections, latency_ms = st.session_state["_yolo_cache_val"]
+        else:
+            img_bgr, raw_detections, latency_ms = run_yolo_perception(
+                image_pil=input_image_pil,
+                model=yolo_model,
+                iou_threshold=iou_slider,
+                min_det_conf=min_conf_slider,
+            )
+            st.session_state["_yolo_cache_key"] = yolo_cache_key
+            st.session_state["_yolo_cache_val"] = (img_bgr, raw_detections, latency_ms)
 
         # Xây dựng ngữ cảnh cho từng vật thể (kế thừa mặc định từ Sidebar hoặc ghi đè riêng)
         per_object_contexts: List[ObservationContext] = []
