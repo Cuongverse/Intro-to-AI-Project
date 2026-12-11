@@ -14,15 +14,8 @@ venv/
 .venv/
 env/
 ENV/
-
-# Large files & Machine learning weights
-*.pt
-*.pth
-*.h5
-*.onnx
-models/*.pt
-models/*.pth
-models/*.h5
+__pycache__/
+*.pyc
 
 # Datasets
 data/
@@ -35,7 +28,12 @@ datasets/
 Thumbs.db
 desktop.ini
 
+# Thư mục log sinh ra khi chạy YOLO
+runs/
+
 # IDE configs
 .vscode/
 .idea/
 
+
+papers/
