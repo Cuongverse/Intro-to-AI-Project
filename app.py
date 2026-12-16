@@ -447,7 +447,12 @@ with tab_agent:
                     )
 
                     with st.expander(f"🔎 Giải phẫu Suy diễn BFO & Hướng dẫn Sơ chế (Vật thể #{idx})", expanded=True):
-                        st.markdown(f"- **Định danh Thực thể (`BFO:0000040`):** `{dec.bfo_entity_iri}`")
+                        entity_short = (
+                            f"waste-bfo:{dec.bfo_entity_iri.split('#')[-1]}"
+                            if "#" in dec.bfo_entity_iri
+                            else dec.bfo_entity_iri.rsplit("/", 1)[-1]
+                        )
+                        st.markdown(f"- **Định danh Thực thể (`BFO:0000040`):** `{entity_short}`")
                         st.markdown(f"- **Công năng thiết kế (`BFO:0000034`):** {dec.designed_function}")
                         st.markdown(
                             "- **Đặc tính cố hữu (`BFO:0000016`):** "
