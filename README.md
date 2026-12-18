@@ -203,7 +203,7 @@ Kho lưu trữ đã tích hợp sẵn trọng số `models/best.pt` đã huấn 
 | Thành viên | Vai trò Kỹ thuật | Nhiệm vụ Cụ thể |
 | :--- | :--- | :--- |
 | **Đinh Việt Dũng** | **System Architect & Lead** | Thiết kế kiến trúc kết nối 2 bài báo; lập bảng ánh xạ thực thể BFO (`Material` $\rightarrow$ `Disposition` $\rightarrow$ `Role`); xây dựng tệp bản thể học `knowledge/waste_bfo.owl`. |
-| **Trần Tuán Anh** | **Data Engineer** | Tải dataset 7.288 ảnh từ kho dữ liệu gốc; lập trình `scripts/remap_labels.py` gom 16 nhãn về 6 nhãn chuẩn BFO và chuẩn hóa hình học Bounding Box; thống kê phân phối dữ liệu. |
+| **Trần Tuấn Anh** | **Data Engineer** | Tải dataset 7.288 ảnh từ kho dữ liệu gốc; lập trình `scripts/remap_labels.py` gom 16 nhãn về 6 nhãn chuẩn BFO và chuẩn hóa hình học Bounding Box; thống kê phân phối dữ liệu. |
 | **Nguyễn Đức Cường** | **ML Engineer** | Thiết lập `notebooks/train_yolov12_colab.ipynb` và `train.py`; chạy huấn luyện YOLOv12n 100 epochs trên GPU T4; trích xuất `models/best.pt` và các biểu đồ đánh giá `models/metrics/`. |
 | **Trác Văn An** | **Knowledge Engineer** | Lập trình module `knowledge/waste_rules.py` hiện thực hóa cấu trúc lớp BFO hướng đối tượng, hàm suy diễn vị từ theo 3 điều kiện $(a, b, c)$ của Paper 2 và cổng an toàn PEAS. |
 | **Đoàn Minh Đức** | **UI/UX & Integration** | Xây dựng giao diện 3 Tabs trên `app.py` bằng Streamlit; tích hợp mô hình `best.pt` và bộ suy luận `waste_rules.py`; thiết kế cảm biến ngữ cảnh và thực hiện kiểm thử kịch bản demo. |
