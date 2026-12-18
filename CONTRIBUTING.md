@@ -13,7 +13,7 @@ Mỗi thành viên chịu trách nhiệm chính ở một phân hệ để đả
 | Thành viên | Vai trò Kỹ thuật | Khu vực / Tệp phụ trách chính |
 | :--- | :--- | :--- |
 | **Đinh Việt Dũng** | **System Architect & Lead** | Quản lý repo, `PROJECT_CONTEXT.md`, `README.md`, `CONTRIBUTING.md`, thiết kế bản thể học `knowledge/waste_bfo.owl` |
-| **Trần Tuán Anh** | **Data Engineer** | Tiền xử lý bộ dữ liệu 7.288 ảnh (*Dipo et al., 2025*), `scripts/remap_labels.py` (quy hoạch 16 $\rightarrow$ 6 lớp BFO & chuẩn hóa BBox) |
+| **Trần Tuấn Anh** | **Data Engineer** | Tiền xử lý bộ dữ liệu 7.288 ảnh (*Dipo et al., 2025*), `scripts/remap_labels.py` (quy hoạch 16 $\rightarrow$ 6 lớp BFO & chuẩn hóa BBox) |
 | **Nguyễn Đức Cường** | **ML Engineer** | `notebooks/train_yolov12_colab.ipynb`, `train.py`, huấn luyện YOLOv12n, xuất trọng số `models/best.pt` và `models/metrics/` |
 | **Trác Văn An** | **Knowledge Engineer** | `knowledge/waste_rules.py`, tích hợp `owlready2`, hiện thực hóa logic suy diễn BFO $(a, b, c)$ và cổng an toàn PEAS |
 | **Đoàn Minh Đức** | **UI/UX & Integration** | `app.py` (Streamlit 3 Tabs), tích hợp `best.pt` với `waste_rules.py`, cảm biến ngữ cảnh từng vật thể và kiểm thử kịch bản demo |
