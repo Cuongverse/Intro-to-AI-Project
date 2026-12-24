@@ -76,7 +76,7 @@ flowchart TD
 
 ## 📊 4. Kết quả Thực nghiệm (Experimental Results)
 
-Mô hình `YOLOv12n` (`2.55M` tham số, `159` layers fused, `6.3` GFLOPs) được huấn luyện trong 100 epochs trên GPU NVIDIA Tesla T4 (`batch = 16`, `imgsz = 640`, `SGD lr0 = 0.01`). Việc loại bỏ nhiễu phân cấp bằng cách gom 16 nhãn gốc về 6 Thực thể Vật chất BFO đã giúp mô hình đạt hiệu năng vượt trội so với kết quả gốc của *Dipo et al. (2025)*:
+Mô hình `YOLOv12n` (`2.57M` tham số, `160` layers fused, `7.4` GFLOPs) được huấn luyện trong 100 epochs trên GPU NVIDIA Tesla T4 (`batch = 16`, `imgsz = 640`, `SGD lr0 = 0.01`). Việc loại bỏ nhiễu phân cấp bằng cách gom 16 nhãn gốc về 6 Thực thể Vật chất BFO đã giúp mô hình đạt hiệu năng vượt trội so với kết quả gốc của *Dipo et al. (2025)*:
 
 | Chỉ số Đánh giá (Metrics) | Bài báo gốc *Dipo et al. (2025)* (16 lớp) | Mục tiêu PEAS | Kết quả Thực nghiệm của Nhóm (6 lớp BFO - Best Epoch 99/100) | So sánh Hiệu năng ($\Delta$) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -103,7 +103,7 @@ Intro-to-AI-Project/
 │   └── waste_rules.py              # Động cơ suy diễn BFO OOP (MaterialEntity, Disposition, Role & FOL Trace)
 │
 ├── models/                         # Chứa kết quả sinh ra sau khi huấn luyện 100 epochs trên Colab
-│   ├── best.pt                     # Trọng số YOLOv12n đã huấn luyện hoàn chỉnh (mAP@0.5 = 86.12%, ~5.3 MB)
+│   ├── best.pt                     # Trọng số YOLOv12n đã huấn luyện hoàn chỉnh (mAP@0.5 = 86.12%, ~5.3 MiB / 5.6 MB)
 │   └── metrics/                    # Bộ biểu đồ Confusion Matrix, Loss/mAP curves và bảng results.csv
 │
 ├── notebooks/                      # Chứa Jupyter Notebook huấn luyện trên đám mây

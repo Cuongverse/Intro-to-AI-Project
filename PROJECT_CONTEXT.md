@@ -57,7 +57,7 @@ Module `scripts/remap_labels.py` thực hiện hai bước tiền xử lý cốt
 
 ### 3.2. Kết quả Thực nghiệm Huấn luyện YOLOv12n (100 Epochs trên GPU NVIDIA Tesla T4)
 
-Mô hình `YOLOv12n` (`2.55M` tham số, `159` layers fused, `6.3` GFLOPs) được huấn luyện trong 100 epochs với `batch = 16`, `imgsz = 640`, bộ tối ưu hóa `SGD (lr0 = 0.01, weight_decay = 0.0005)`. Việc khử nhiễu nội lớp bằng cách gom 16 nhãn phân mảnh về 6 Thực thể Vật chất BFO đã giúp mô hình hội tụ vượt trội so với kết quả gốc trong bài báo của *Dipo et al. (2025)*:
+Mô hình `YOLOv12n` (`2.57M` tham số, `160` layers fused, `7.4` GFLOPs) được huấn luyện trong 100 epochs với `batch = 16`, `imgsz = 640`, bộ tối ưu hóa `SGD (lr0 = 0.01, weight_decay = 0.0005)`. Việc khử nhiễu nội lớp bằng cách gom 16 nhãn phân mảnh về 6 Thực thể Vật chất BFO đã giúp mô hình hội tụ vượt trội so với kết quả gốc trong bài báo của *Dipo et al. (2025)*:
 
 | Chỉ số Đánh giá (Metrics) | Bài báo gốc *Dipo et al. (2025)* (16 lớp) | Mục tiêu PEAS | Kết quả Thực nghiệm của Nhóm (6 lớp BFO - Best Epoch 99) | Độ tăng trưởng ($\Delta$) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -97,7 +97,7 @@ Intro-to-AI-Project/
 │   ├── waste_bfo.owl               # Tệp đặc tả Bản thể học chuẩn OWL 2 RDF/XML (tương thích Protégé & Owlready2)
 │   └── waste_rules.py              # Động cơ suy diễn BFO OOP (MaterialEntity, Disposition, BFORole, Logic Trace)
 ├── models/
-│   ├── best.pt                     # Trọng số YOLOv12n đã huấn luyện (100 epochs, mAP@0.5 = 86.12%, ~5.3 MB)
+│   ├── best.pt                     # Trọng số YOLOv12n đã huấn luyện (100 epochs, mAP@0.5 = 86.12%, ~5.3 MiB / 5.6 MB)
 │   └── metrics/                    # Bộ biểu đồ & dữ liệu kiểm định thực nghiệm trích xuất từ Tesla T4
 │       ├── confusion_matrix.png
 │       ├── confusion_matrix_normalized.png
